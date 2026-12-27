@@ -1,0 +1,31 @@
+{
+  "query": "q1",
+  "threads": 1,
+  "cpu_seconds_sampled": 10.59,
+  "share": {
+    "finding each row's group": 0.4015,
+    "reading Parquet": 0.3244,
+    "adding to running totals": 0.1207,
+    "decimal arithmetic": 0.0828,
+    "filtering": 0.0703,
+    "other": 0.0003
+  },
+  "duckdb_operators": [
+    {
+      "operator": "HASH_GROUP_BY",
+      "ms": 61.9064849999999
+    },
+    {
+      "operator": "PROJECTION",
+      "ms": 4.199587999999995
+    },
+    {
+      "operator": "PROJECTION",
+      "ms": 4.66218299999999
+    },
+    {
+      "operator": "PARQUET_SCAN",
+      "ms": 75.62340999999994
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "data": "data/tpch/sf10",
+  "duckdb": "v2.0.1 (Cyanoptera) 8d78114e90",
+  "results": [
+    {
+      "config": "1 thread",
+      "match": true,
+      "ms": 5015.943969,
+      "peak_mb": 0,
+      "profile_share_of_total": 0.9999961779876094,
+      "query": "q1",
+      "rows": 4
+    },
+    {
+      "config": "4 threads",
+      "match": true,
+      "ms": 1360.324997,
+      "peak_mb": 0,
+      "profile_share_of_total": 0.999496992261769,
+      "query": "q1",
+      "rows": 4
+    },
+    {
+      "config": "1 thread",
+      "match": true,
+      "ms": 2751.4714,
+      "peak_mb": 99,
+      "profile_share_of_total": 0.9989271238654345,
+      "query": "q3",
+      "rows": 10
+    },
+    {
+      "config": "4 threads",
+      "match": true,
+      "ms": 669.66719,
+      "peak_mb": 99,
+      "profile_share_of_total": 0.9958565298682172,
+      "query": "q3",
+      "rows": 10
+    },
+    {
+      "config": "1 thread",
+      "match": true,
+      "ms": 4030.6990120000005,
+      "peak_mb": 181,
+      "profile_share_of_total": 0.9981461629911452,
+      "query": "q5",
+      "rows": 5
+    },
+    {
+      "config": "4 threads",
+      "match": true,
+      "ms": 1043.98283,
+      "peak_mb": 181,
+      "profile_share_of_total": 0.9902893402949932,
+      "query": "q5",
+      "rows": 5
+    },
+    {
+      "config": "1 thread",
+      "match": true,
+      "ms": 1208.270744,
+      "peak_mb": 0,
+      "profile_share_of_total": 0.9999854693163042,
+      "query": "q6",
+      "rows": 1
+    },
+    {
+      "config": "4 threads",
+      "match": true,
+      "ms": 274.21468100000004,
+      "peak_mb": 0,
+      "profile_share_of_total": 0.9996319124868445,
+      "query": "q6",
+      "rows": 1
+    },
+    {
+      "config": "1 thread",
+      "match": true,
+      "ms": 4193.467098,
+      "peak_mb": 590,
+      "profile_share_of_total": 0.9946599755103169,
+      "query": "q10",
+      "rows": 20
+    },
+    {
+      "config": "4 threads",
+      "match": true,
+      "ms": 1160.4598150000002,
+      "peak_mb": 599,
+      "profile_share_of_total": 0.9785456034942492,
+      "query": "q10",
+      "rows": 20
+    },
+    {
+      "config": "1 thread",
+      "match": true,
+      "ms": 2744.470684,
+      "peak_mb": 22,
+      "profile_share_of_total": 0.9999854000991033,
+      "query": "q12",
+      "rows": 2
+    },
+    {
+      "config": "4 threads",
+      "match": true,
+      "ms": 724.249689,
+      "peak_mb": 22,
+      "profile_share_of_total": 0.999415622807399,
+      "query": "q12",
+      "rows": 2
+    }
+  ]
+}
