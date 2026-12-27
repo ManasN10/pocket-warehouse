@@ -14,3 +14,6 @@
 | Doubles match within 1e-9, everything else to the last digit | `AVG` returns a double in both engines and adds in a different order | `same_cell` in `crates/fuzz/src/compare.rs` |
 | Tests run in release mode | One build serves tests, checks and benchmarks | Drop `--release` in the Makefile |
 | No criterion micro-benchmarks | Whole queries, with each rule on and off, answer the question this project asks | Add a `benches/` folder |
+| Profiles come from Linux `perf`, drawn with `inferno` | An in-process profiler credited samples to the wrong functions | Change `bench/profile.sh` |
+| Link-time optimization is off | Release builds are much quicker, and one build serves tests and benchmarks | Set `lto` in `Cargo.toml` |
+| Operator times are checked at scale 0.1 and up | Below that, starting threads is a visible share of a few milliseconds | `--times` in the Makefile |

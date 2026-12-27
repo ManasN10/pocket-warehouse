@@ -9,7 +9,7 @@ DATA := $(PW_DATA)/sf$(SF)
 TINY := $(PW_DATA)/sf0.01
 BIN := target/release
 
-.PHONY: setup build verify demo data tpch-check fuzz bench report release-check clean-data
+.PHONY: setup build verify demo data tpch-check fuzz bench profile report release-check clean-data
 
 setup:
 	rustc --version
@@ -47,6 +47,9 @@ fuzz: build
 
 bench: build
 	bench/run.sh
+
+profile:
+	bench/profile.sh
 
 report:
 	python3 bench/report.py

@@ -8,3 +8,4 @@ Real failures, and the test that now catches each one.
 | The fuzzer reported missing rows that were not missing | A row holding one empty string is a blank line in CSV, and the reader skips blank lines. The mistake was in the checker | `GROUP BY s` in `tests/slt/nulls.slt`, and the fuzzer's own queries |
 | A query that fails in DuckDB looked like one with no rows | DuckDB prints the header before it finds an overflow | The `statement error` cases in `tests/slt/decimals.slt`, which run on DuckDB too |
 | The fuzzer called two correct answers different | Rows that tie where `OFFSET` cuts may differ between engines, just as at `LIMIT` | `ties_at_an_offset_may_differ` |
+| The first profile of query 1 showed no time at all in running totals | The in-process profiler credited samples to the wrong functions. `perf` replaced it | No test. `make profile` prints the share it could not place, 0.03% in the saved profile |

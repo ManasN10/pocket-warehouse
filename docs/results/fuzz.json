@@ -1,0 +1,12 @@
+{
+  "differ": [],
+  "duckdb": "v2.0.1 (Cyanoptera) 8d78114e90",
+  "error_in_both": 0,
+  "first_seed": 1,
+  "last_seed": 200,
+  "match": 5000,
+  "queries": 5000,
+  "returned_rows": 2279,
+  "seconds": 21,
+  "settings_per_query": 3
+}
