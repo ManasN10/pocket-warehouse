@@ -1,0 +1,12 @@
+[package]
+name = "pw-planner"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+sqlparser.workspace = true
+pw-expr.workspace = true
+pw-catalog.workspace = true
+thiserror.workspace = true
