@@ -171,13 +171,15 @@ pub fn execute(plan: &LogicalPlan, options: &Options) -> Result<Output> {
     };
     let root = Node::new(plan, &ctx)?;
 
-    let run = || -> (Result<Vec<RecordBatch>>, Instant) {
+    // Each worker reports its rows, when it started and when it finished.
+    let run = || {
+        let started = Instant::now();
         let _guard = CancelOnPanic(&ctx.cancel);
         let result = drain(root.instance().as_mut(), &ctx.cancel);
         if result.is_err() {
             ctx.cancel.set();
         }
-        (result, Instant::now())
+        (result, started, Instant::now())
     };
     let results: Vec<_> = if threads == 1 {
         vec![Ok(run())]
@@ -190,15 +192,15 @@ pub fn execute(plan: &LogicalPlan, options: &Options) -> Result<Output> {
 
     let mut batches = Vec::new();
     let mut failure: Option<Error> = None;
-    let mut finished = Vec::new();
+    let mut clocks = Vec::new();
     for result in results {
         let error = match result {
-            Ok((Ok(rows), at)) => {
+            Ok((Ok(rows), started, finished)) => {
                 batches.extend(rows);
-                finished.push(at);
+                clocks.push((started, finished));
                 continue;
             }
-            Ok((Err(e), _)) => e,
+            Ok((Err(e), ..)) => e,
             Err(_) => Error::Internal("a worker thread panicked".into()),
         };
         if matches!(failure, None | Some(Error::Cancelled)) {
@@ -212,17 +214,16 @@ pub fn execute(plan: &LogicalPlan, options: &Options) -> Result<Output> {
     let workers = threads as u32;
     let mut nodes = Vec::new();
     root.profile(0, workers, &mut nodes);
-    let last = finished.iter().max().copied().unwrap_or(start);
-    let idle = finished.iter().map(|t| last - *t).sum::<Duration>() / workers;
-    let busy = root.counters.snapshot().time / workers;
+    let last = clocks.iter().map(|c| c.1).max().unwrap_or(start);
+    let average = |times: &mut dyn Iterator<Item = Duration>| times.sum::<Duration>() / workers;
     Ok(Output {
         schema: Arc::clone(&root.schema),
         batches,
         profile: Profile {
             threads,
             nodes,
-            setup: start.elapsed().saturating_sub(busy + idle),
-            idle,
+            setup: average(&mut clocks.iter().map(|c| c.0 - start)),
+            idle: average(&mut clocks.iter().map(|c| last - c.1)),
             peak_memory: ctx.memory.peak(),
         },
     })

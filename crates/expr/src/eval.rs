@@ -63,16 +63,25 @@ pub(crate) fn evaluate_constant(expr: &Expr) -> Result<Value> {
     Value::from_array(evaluate(expr, &one_row)?.as_ref(), 0)
 }
 
-/// Turns -0.0 into 0.0, so that the two compare, group and join as equal.
-pub fn normalize_float_zero(array: ArrayRef) -> ArrayRef {
+/// Gives each double one form per value, so that equal values also compare, group
+/// and join as equal: -0.0 becomes 0.0, and every NaN becomes the same NaN.
+///
+/// The second part matters because 0.0 / 0.0 gives a NaN with its sign bit set on
+/// x86, and a bitwise comparison would sort that below every number, not above.
+pub fn normalize_float(value: f64) -> f64 {
+    if value.is_nan() {
+        f64::NAN
+    } else {
+        value + 0.0
+    }
+}
+
+/// Applies [`normalize_float`] to an array of doubles. Other arrays come back as they are.
+pub fn normalize_floats(array: ArrayRef) -> ArrayRef {
+    let odd = |v: &f64| v.is_nan() || (*v == 0.0 && v.is_sign_negative());
     match array.as_primitive_opt::<Float64Type>() {
-        Some(floats)
-            if floats
-                .values()
-                .iter()
-                .any(|v| *v == 0.0 && v.is_sign_negative()) =>
-        {
-            Arc::new(floats.unary::<_, Float64Type>(|v| v + 0.0))
+        Some(floats) if floats.values().iter().any(odd) => {
+            Arc::new(floats.unary::<_, Float64Type>(normalize_float))
         }
         _ => array,
     }
@@ -170,8 +179,8 @@ fn wrap(l: &Columnar, r: &Columnar, result: ArrayRef) -> Columnar {
 }
 
 fn compare(op: BinaryOp, l: Columnar, r: Columnar) -> Result<Columnar> {
-    let l = l.map(|a| Ok(normalize_float_zero(a)))?;
-    let r = r.map(|a| Ok(normalize_float_zero(a)))?;
+    let l = l.map(|a| Ok(normalize_floats(a)))?;
+    let r = r.map(|a| Ok(normalize_floats(a)))?;
     let (ld, rd) = (l.datum(), r.datum());
     let (ld, rd) = (ld.as_ref(), rd.as_ref());
     let result = match op {

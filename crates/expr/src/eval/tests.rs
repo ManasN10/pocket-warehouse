@@ -302,3 +302,31 @@ fn negative_zero_equals_zero() {
         [F, F, T]
     );
 }
+
+#[test]
+fn every_nan_is_the_same_and_sorts_last() {
+    let b = batch(vec![(
+        "x",
+        Arc::new(Float64Array::from(vec![f64::NAN, -f64::NAN, f64::INFINITY])),
+    )]);
+    let one = Expr::literal(Value::Float64(1.0));
+    let e = Expr::binary(BinaryOp::Gt, col(&b, 0), one).unwrap();
+    assert_eq!(
+        evaluate(&e, &b)
+            .unwrap()
+            .as_boolean()
+            .iter()
+            .collect::<Vec<_>>(),
+        [T, T, T]
+    );
+    let nan = Expr::literal(Value::Float64(-f64::NAN));
+    let e = Expr::binary(BinaryOp::Eq, col(&b, 0), nan).unwrap();
+    assert_eq!(
+        evaluate(&e, &b)
+            .unwrap()
+            .as_boolean()
+            .iter()
+            .collect::<Vec<_>>(),
+        [T, T, F]
+    );
+}

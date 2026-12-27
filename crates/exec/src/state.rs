@@ -7,7 +7,7 @@ use arrow::array::*;
 use arrow::datatypes::{
     ArrowPrimitiveType, DataType, Date32Type, Decimal128Type, Float64Type, Int32Type, Int64Type,
 };
-use pw_expr::MAX_PRECISION;
+use pw_expr::{MAX_PRECISION, normalize_float};
 use pw_planner::{Aggregate, AggregateFunction};
 
 use crate::{Error, Result};
@@ -170,7 +170,9 @@ impl State {
                     Best::Boolean(best) => {
                         for (&g, v) in groups.iter().zip(values.as_boolean()) {
                             if let Some(v) = v {
-                                keep(&mut best[g as usize], v, |b| (v > *b) == max && v != *b);
+                                keep(&mut best[g as usize], v, |b| {
+                                    if max { v & !*b } else { !v & *b }
+                                });
                             }
                         }
                     }
@@ -408,6 +410,6 @@ fn extreme<T: ArrowPrimitiveType>(
 
 /// NaN counts as larger than every other number.
 fn better_float(v: f64, best: f64, max: bool) -> bool {
-    let order = (v + 0.0).total_cmp(&(best + 0.0));
+    let order = normalize_float(v).total_cmp(&normalize_float(best));
     if max { order.is_gt() } else { order.is_lt() }
 }

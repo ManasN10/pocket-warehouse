@@ -3,6 +3,8 @@
 use arrow::array::*;
 use arrow::datatypes::{DataType, Date32Type, Decimal128Type, Float64Type, Int32Type, Int64Type};
 
+use pw_expr::normalize_float;
+
 use crate::{Error, Result};
 
 const MULTIPLIER: u64 = 0x9E37_79B9_7F4A_7C15;
@@ -43,7 +45,7 @@ pub(crate) fn hash_rows(keys: &[ArrayRef], rows: usize) -> Result<Vec<u64>> {
             DataType::Int32 => primitive!(Int32Type, |v| v as u64),
             DataType::Int64 => primitive!(Int64Type, |v| v as u64),
             DataType::Date32 => primitive!(Date32Type, |v| v as u64),
-            DataType::Float64 => primitive!(Float64Type, |v: f64| (v + 0.0).to_bits()),
+            DataType::Float64 => primitive!(Float64Type, |v: f64| normalize_float(v).to_bits()),
             DataType::Decimal128(..) => {
                 primitive!(Decimal128Type, |v: i128| v as u64 ^ (v >> 64) as u64)
             }

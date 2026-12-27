@@ -5,7 +5,7 @@ use arrow::array::{Array, ArrayRef, BooleanArray, RecordBatch, UInt32Array};
 use arrow::buffer::NullBuffer;
 use arrow::compute::{concat_batches, take};
 use arrow::datatypes::SchemaRef;
-use pw_expr::{Expr, evaluate, normalize_float_zero};
+use pw_expr::{Expr, evaluate, normalize_floats};
 use pw_planner::BuildSide;
 
 use crate::filter::apply_mask;
@@ -134,7 +134,7 @@ impl BuildTable {
 
 fn evaluate_keys(keys: &[Expr], batch: &RecordBatch) -> Result<Vec<ArrayRef>> {
     keys.iter()
-        .map(|k| Ok(normalize_float_zero(evaluate(k, batch)?)))
+        .map(|k| Ok(normalize_floats(evaluate(k, batch)?)))
         .collect()
 }
 

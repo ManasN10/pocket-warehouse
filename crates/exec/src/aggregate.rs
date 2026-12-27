@@ -6,7 +6,7 @@ use arrow::array::{ArrayRef, RecordBatch};
 use arrow::datatypes::SchemaRef;
 use arrow::row::{RowConverter, SortField};
 use hashbrown::HashTable;
-use pw_expr::{Expr, evaluate, normalize_float_zero};
+use pw_expr::{Expr, evaluate, normalize_floats};
 use pw_planner::Aggregate;
 
 use crate::hash::hash_bytes;
@@ -138,7 +138,7 @@ impl GroupTable {
             let keys = shared
                 .groups
                 .iter()
-                .map(|g| Ok(normalize_float_zero(evaluate(g, batch)?)))
+                .map(|g| Ok(normalize_floats(evaluate(g, batch)?)))
                 .collect::<Result<Vec<_>>>()?;
             let encoded = shared.converter.convert_columns(&keys)?;
             encoded
@@ -287,12 +287,12 @@ impl Operator for HashAggregate {
             }
         };
         loop {
-            if let Some((table, done)) = &mut self.current {
-                if *done < table.len() {
-                    let range = *done..(*done + self.shared.batch_size).min(table.len());
-                    *done = range.end;
-                    return table.emit(&self.shared, range).map(Some);
-                }
+            if let Some((table, done)) = &mut self.current
+                && *done < table.len()
+            {
+                let range = *done..(*done + self.shared.batch_size).min(table.len());
+                *done = range.end;
+                return table.emit(&self.shared, range).map(Some);
             }
             match self.next_partition(&merged)? {
                 Some(table) => self.current = Some((table, 0)),

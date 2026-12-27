@@ -10,7 +10,9 @@ mod scalar;
 mod types;
 
 pub use error::{Error, Result};
-pub use eval::{Columnar, evaluate, evaluate_predicate, normalize_float_zero, parse_date};
+pub use eval::{
+    Columnar, evaluate, evaluate_predicate, normalize_float, normalize_floats, parse_date,
+};
 pub use like::LikePattern;
 pub use scalar::Scalar;
 pub use types::{DataType, MAX_PRECISION, arithmetic_type, common_type, is_numeric, is_supported};

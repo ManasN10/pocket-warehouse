@@ -5,7 +5,7 @@ use arrow::array::{RecordBatch, UInt32Array};
 use arrow::compute::{SortOptions, concat_batches, take_record_batch};
 use arrow::datatypes::SchemaRef;
 use arrow::row::{RowConverter, SortField};
-use pw_expr::{Expr, evaluate, normalize_float_zero};
+use pw_expr::{Expr, evaluate, normalize_floats};
 use pw_planner::SortKey;
 
 use crate::memory::{MemoryTracker, Reservation};
@@ -63,7 +63,7 @@ impl SortShared {
         let keys = self
             .keys
             .iter()
-            .map(|k| Ok(normalize_float_zero(evaluate(k, &rows)?)))
+            .map(|k| Ok(normalize_floats(evaluate(k, &rows)?)))
             .collect::<Result<Vec<_>>>()?;
         // The encoded keys compare as plain bytes in the order SQL asks for.
         let keys = self.converter.convert_columns(&keys)?;

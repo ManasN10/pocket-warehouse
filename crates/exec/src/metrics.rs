@@ -80,13 +80,13 @@ pub struct NodeProfile {
     pub row_groups_read: u64,
 }
 
-/// Where the time of one run went. The parts add up to the wall-clock time of
-/// [`execute`](crate::execute).
+/// Where the time of one run went. Each part is measured, and none is worked out
+/// as a remainder, so comparing [`Profile::total`] with a wall clock is a real check.
 #[derive(Debug, Clone)]
 pub struct Profile {
     pub threads: usize,
     pub nodes: Vec<NodeProfile>,
-    /// Building operators, and starting threads.
+    /// Building shared state and starting threads, until the average worker began.
     pub setup: Duration,
     /// Workers that ran out of work before the last one finished, on average.
     pub idle: Duration,

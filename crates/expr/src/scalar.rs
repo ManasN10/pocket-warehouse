@@ -6,7 +6,7 @@ use arrow::array::*;
 use arrow::datatypes::{DataType, Date32Type, Decimal128Type, Float64Type, Int32Type, Int64Type};
 use arrow::util::display::{ArrayFormatter, FormatOptions};
 
-use crate::{Error, Result};
+use crate::{Error, Result, normalize_float};
 
 /// One SQL value.
 #[derive(Debug, Clone, PartialEq)]
@@ -78,8 +78,9 @@ impl Scalar {
             (Scalar::Boolean(a), Scalar::Boolean(b)) => Some(a.cmp(b)),
             (Scalar::Int32(a), Scalar::Int32(b)) => Some(a.cmp(b)),
             (Scalar::Int64(a), Scalar::Int64(b)) => Some(a.cmp(b)),
-            // Adding zero turns -0.0 into 0.0. NaN sorts last.
-            (Scalar::Float64(a), Scalar::Float64(b)) => Some((a + 0.0).total_cmp(&(b + 0.0))),
+            (Scalar::Float64(a), Scalar::Float64(b)) => {
+                Some(normalize_float(*a).total_cmp(&normalize_float(*b)))
+            }
             (Scalar::Decimal(a, _, s1), Scalar::Decimal(b, _, s2)) if s1 == s2 => Some(a.cmp(b)),
             (Scalar::Date(a), Scalar::Date(b)) => Some(a.cmp(b)),
             (Scalar::Utf8(a), Scalar::Utf8(b)) => Some(a.cmp(b)),
