@@ -1,0 +1,11 @@
+[package]
+name = "pw-catalog"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+arrow.workspace = true
+parquet.workspace = true
+pw-expr.workspace = true
