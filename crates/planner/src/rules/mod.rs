@@ -21,6 +21,15 @@ pub trait OptimizerRule {
     fn apply(&self, plan: LogicalPlan, catalog: &Catalog) -> Result<LogicalPlan>;
 }
 
+/// Passes every node through `f`, inputs first.
+fn rewrite(
+    plan: LogicalPlan,
+    f: &mut impl FnMut(LogicalPlan) -> LogicalPlan,
+) -> Result<LogicalPlan> {
+    let plan = plan.map_children(&mut |c| rewrite(c, f))?;
+    Ok(f(plan))
+}
+
 /// Every rule, in the order they run. Later rules use what earlier ones moved.
 pub fn default_rules() -> Vec<Box<dyn OptimizerRule>> {
     vec![

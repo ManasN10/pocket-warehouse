@@ -1,6 +1,6 @@
 use pw_catalog::Catalog;
 
-use super::OptimizerRule;
+use super::{OptimizerRule, rewrite};
 use crate::plan::{BuildSide, Join};
 use crate::{LogicalPlan, Result, estimated_rows};
 
@@ -13,9 +13,8 @@ impl OptimizerRule for JoinBuildSide {
         "join_build_side"
     }
 
-    fn apply(&self, plan: LogicalPlan, catalog: &Catalog) -> Result<LogicalPlan> {
-        let plan = plan.map_children(&mut |c| self.apply(c, catalog))?;
-        Ok(match plan {
+    fn apply(&self, plan: LogicalPlan, _: &Catalog) -> Result<LogicalPlan> {
+        rewrite(plan, &mut |plan| match plan {
             LogicalPlan::Join(join) => {
                 let build = if estimated_rows(&join.left) < estimated_rows(&join.right) {
                     BuildSide::Left

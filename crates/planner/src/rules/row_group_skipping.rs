@@ -3,7 +3,7 @@ use std::cmp::Ordering;
 use pw_catalog::{Catalog, RowGroupStats};
 use pw_expr::{BinaryOp, Expr, Scalar};
 
-use super::OptimizerRule;
+use super::{OptimizerRule, rewrite};
 use crate::{LogicalPlan, Result};
 
 /// Drops a row group when its statistics prove that no row can pass the scan's
@@ -16,8 +16,8 @@ impl OptimizerRule for RowGroupSkipping {
         "row_group_skipping"
     }
 
-    fn apply(&self, plan: LogicalPlan, catalog: &Catalog) -> Result<LogicalPlan> {
-        match plan {
+    fn apply(&self, plan: LogicalPlan, _: &Catalog) -> Result<LogicalPlan> {
+        rewrite(plan, &mut |plan| match plan {
             LogicalPlan::Scan(mut scan) => {
                 if !scan.filters.is_empty() {
                     let keep = scan
@@ -30,10 +30,10 @@ impl OptimizerRule for RowGroupSkipping {
                         .collect();
                     scan.row_groups = Some(keep);
                 }
-                Ok(LogicalPlan::Scan(scan))
+                LogicalPlan::Scan(scan)
             }
-            other => other.map_children(&mut |c| self.apply(c, catalog)),
-        }
+            other => other,
+        })
     }
 }
 

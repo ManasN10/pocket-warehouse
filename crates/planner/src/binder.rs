@@ -769,10 +769,10 @@ impl<'a> Binder<'a> {
             .iter()
             .find(|(a, _)| a.eq_ignore_ascii_case(name) && !self.resolving.contains(a))
             .cloned();
-        if !self.aliases_first || alias.is_none() {
-            if let Some(column) = self.scope.find(None, name)? {
-                return Ok(column);
-            }
+        if (!self.aliases_first || alias.is_none())
+            && let Some(column) = self.scope.find(None, name)?
+        {
+            return Ok(column);
         }
         let (alias, expr) = alias.ok_or_else(|| no_column(node))?;
         self.resolving.push(alias);
@@ -871,11 +871,7 @@ impl<'a> Binder<'a> {
             (_, [FunctionArgExpr::Expr(e)]) => self.expr(e).map(Some),
             _ => Err(unsupported("this function argument", node)),
         };
-        let aggregate = input.and_then(|i| Ok(Aggregate::new(function, i)?));
-        let aggregate = match aggregate {
-            Ok(a) => a,
-            Err(e) => return Err(e),
-        };
+        let aggregate = Aggregate::new(function, input?)?;
         let index = found
             .iter()
             .position(|a| *a == aggregate)
