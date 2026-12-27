@@ -1,0 +1,15 @@
+[package]
+name = "pw-exec"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+arrow.workspace = true
+parquet.workspace = true
+hashbrown.workspace = true
+pw-expr.workspace = true
+pw-catalog.workspace = true
+pw-planner.workspace = true
+thiserror.workspace = true

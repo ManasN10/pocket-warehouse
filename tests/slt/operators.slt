@@ -1,0 +1,150 @@
+# Joins, groups, sorts and odd inputs.
+# Table l: k, v = (1,a) (1,b) (2,c) (NULL,d)
+# Table r: k, w = (1,x) (1,y) (3,z) (NULL,q)
+
+query TT rowsort
+SELECT v, w FROM l, r WHERE l.k = r.k
+----
+a x
+a y
+b x
+b y
+
+query I
+SELECT count(*) FROM l CROSS JOIN r
+----
+16
+
+query TT rowsort
+SELECT v, w FROM l JOIN r ON l.k = r.k AND v <> 'a' AND w > 'x'
+----
+b y
+
+# A condition that is not an equality filters the pairs
+query I
+SELECT count(*) FROM l, r WHERE l.k < r.k
+----
+3
+
+query TT rowsort
+SELECT * FROM l WHERE v > 'b'
+----
+2 c
+NULL d
+
+# Joining to nothing gives nothing
+query I
+SELECT count(*) FROM l JOIN empty ON l.k = empty.k
+----
+0
+
+query T
+SELECT k FROM empty
+----
+
+# With no rows, aggregates still return one row, and GROUP BY returns none
+query ITT
+SELECT count(*), sum(k), max(v) FROM empty
+----
+0 NULL NULL
+
+query TI
+SELECT k, count(*) FROM empty GROUP BY k
+----
+
+query ITT
+SELECT count(*), sum(k), min(k) FROM all_null
+----
+3 NULL NULL
+
+query I
+SELECT count(*) FROM all_null AS a JOIN all_null AS b ON a.k = b.k
+----
+0
+
+query T
+SELECT k + 1 FROM one
+----
+8
+
+# -0.0 and 0.0 are one group, and NaN is above every number
+query I
+SELECT count(*) FROM n WHERE x = 0
+----
+2
+
+query I
+SELECT count(*) FROM n AS a JOIN n AS b ON a.x = b.x
+----
+6
+
+query I
+SELECT count(*) FROM n WHERE x > 1000000
+----
+1
+
+query I
+SELECT id FROM n ORDER BY x DESC LIMIT 2
+----
+5
+1
+
+# GROUP BY and ORDER BY by position and by alias
+query TI
+SELECT v AS letter, count(*) AS c FROM l GROUP BY letter ORDER BY 1 DESC LIMIT 2
+----
+d 1
+c 1
+
+# Sorting by something that is not returned
+query T
+SELECT v FROM l ORDER BY k DESC NULLS FIRST, v DESC
+----
+d
+c
+b
+a
+
+# Dates and intervals
+query I rowsort
+SELECT id FROM n WHERE t = DATE '1994-01-31'
+----
+1
+5
+
+# January 31 plus a month is the last day of February
+query I rowsort
+SELECT a.id FROM n AS a, n AS b WHERE a.t = b.t + INTERVAL '1' MONTH AND b.id = 1
+----
+2
+
+query I rowsort
+SELECT id FROM n WHERE t < '1994-02-28' AND t >= DATE '1994-03-01' - INTERVAL '29' DAY
+----
+1
+5
+
+query I
+SELECT count(*) FROM n WHERE t BETWEEN DATE '1993-01-31' + INTERVAL '1' YEAR AND DATE '1994-02-28'
+----
+3
+
+# One key holds most rows
+query II rowsort
+SELECT k, count(*) FROM skew GROUP BY k HAVING count(*) > 100
+----
+0 9000
+
+query I
+SELECT count(*) FROM skew JOIN r ON skew.k = r.k
+----
+3
+
+# Integer overflow is an error, never a wrap
+statement error (?i)overflow|out of range
+SELECT k * 1000000000 FROM skew
+
+query R
+SELECT 7 / 2 FROM one
+----
+3.5

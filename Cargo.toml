@@ -13,7 +13,6 @@ arrow = { version = "60.3", default-features = false, features = ["prettyprint",
 parquet = { version = "60.3", default-features = false, features = ["arrow", "snap", "zstd"] }
 sqlparser = "0.64"
 sqllogictest = "0.29"
-criterion = { version = "0.8", default-features = false }
 chrono = { version = "0.4", default-features = false }
 hashbrown = "0.16"
 thiserror = "2"
@@ -32,8 +31,6 @@ pw-engine = { path = "crates/engine" }
 
 [profile.release]
 debug = "line-tables-only"
-lto = "thin"
-codegen-units = 4
 
 [profile.dev]
 opt-level = 1
