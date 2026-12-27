@@ -4,7 +4,7 @@ To resume: continue at the first unchecked item. `make setup`, then `make verify
 
 | Milestone | Estimate for the whole build | Started (UTC) | Finished (UTC) |
 |---|---|---|---|
-| M0 to M7 | 1.75 to 2.25 hours building, 1 to 2 hours unattended | 2026-12-27 17:59 | |
+| M0 to M7 | 1.75 to 2.25 hours building, 1 to 2 hours unattended | 2026-12-27 17:59 | 2026-12-27 20:40, apart from the owner's check and the tag |
 
 Waiting: 18:17 to 19:42 on 2026-12-27, paused by a usage limit.
 
@@ -34,5 +34,5 @@ Waiting: 18:17 to 19:42 on 2026-12-27, paused by a usage limit.
 
 ## M7: publish
 - [x] README, results and performance write-up
-- [ ] `make release-check` on a fresh clone
+- [x] `make release-check` on a fresh clone, passed at 69a5151 in 3.5 minutes
 - [ ] The owner confirms the AI assistance note, then tag `v1.0.0`
