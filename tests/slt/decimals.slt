@@ -1,0 +1,96 @@
+# Decimal arithmetic, worked by hand from the SQL rules. See nulls.slt for table n.
+# Table m:  price DECIMAL(15,2)  disc DECIMAL(15,2)  tax DECIMAL(15,2)
+#           12345.67             0.07                0.08
+#           0.01                 0.10                0.00
+#           -5.55                0.00                0.02
+
+# Multiplying adds the scales
+query TT rowsort
+SELECT price * (1 - disc), price * (1 - disc) * (1 + tax) FROM m
+----
+-5.5500 -5.661000
+0.0090 0.009000
+11481.4731 12399.990948
+
+query T
+SELECT sum(price * (1 - disc) * (1 + tax)) FROM m
+----
+12394.338948
+
+# Adding uses the larger scale
+query T rowsort
+SELECT price + 0.005 FROM m
+----
+-5.545
+0.015
+12345.675
+
+query T rowsort
+SELECT d + 1 FROM n
+----
+-1.50
+1.00
+2.10
+2.10
+NULL
+
+# A tenth added ten times is exactly one, which doubles do not manage
+query T
+SELECT sum(tenth) FROM tenths
+----
+1.0
+
+query I
+SELECT count(*) FROM tenths WHERE tenth = 0.1
+----
+10
+
+query T rowsort
+SELECT price FROM m WHERE disc BETWEEN 0.08 - 0.01 AND 0.09 + 0.01
+----
+0.01
+12345.67
+
+# Different scales compare by value
+query I
+SELECT count(*) FROM n WHERE d = 1.1000
+----
+2
+
+# SUM keeps the scale, AVG is a double
+query TR
+SELECT sum(d), avg(d) FROM n
+----
+-0.30 -0.075
+
+# Division gives a double
+query R rowsort
+SELECT d / 2 FROM n WHERE d > 0
+----
+0.55
+0.55
+
+query TT
+SELECT min(price), max(price) FROM m
+----
+-5.55 12345.67
+
+query TI rowsort
+SELECT d, count(*) FROM n GROUP BY d
+----
+-2.50 1
+0.00 1
+1.10 2
+NULL 1
+
+# A 38-digit value fits, and one more digit is an error
+query T
+SELECT max(v) FROM wide
+----
+99999999999999999999999999999999999999
+
+statement error (?i)overflow|out of range
+SELECT v + 1 FROM wide
+
+statement error (?i)overflow|out of range
+SELECT sum(v) FROM wide

@@ -1,0 +1,47 @@
+# SQL the engine does not run names the clause and its position. DuckDB runs
+# these, so this file is not checked against it.
+
+statement error not supported: SELECT DISTINCT at line 1, column 1
+SELECT DISTINCT k FROM l
+
+statement error not supported: this join .* at line 1, column 34: LEFT JOIN
+SELECT count(*) FROM l LEFT JOIN r ON l.k = r.k
+
+statement error not supported: a subquery at line 1, column
+SELECT k FROM l WHERE k IN (SELECT k FROM r)
+
+statement error not supported: WITH
+WITH a AS (SELECT 1) SELECT k FROM l
+
+statement error not supported: an aggregate with DISTINCT.*COUNT\(DISTINCT k\)
+SELECT COUNT(DISTINCT k) FROM l
+
+statement error not supported: an aggregate with DISTINCT, FILTER, OVER
+SELECT sum(k) OVER () FROM l
+
+statement error not supported: this function at line 1, column 8: lower
+SELECT lower(v) FROM l
+
+statement error not supported: this kind of query
+SELECT k FROM l UNION SELECT k FROM r
+
+statement error not supported: this statement
+CREATE TABLE z (a INT)
+
+statement error no column is called 'nope' at line 1, column 8
+SELECT nope FROM l
+
+statement error column 'k' is in more than one table
+SELECT k FROM l, r
+
+statement error no table is called 'nope'
+SELECT k FROM nope
+
+statement error column 'v' must be in GROUP BY or inside an aggregate
+SELECT v, count(*) FROM l GROUP BY k
+
+statement error an aggregate is not allowed here
+SELECT k FROM l WHERE count(*) > 1
+
+statement error cannot compare BIGINT|cannot compare INTEGER
+SELECT k FROM l WHERE k = v

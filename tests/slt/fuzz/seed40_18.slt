@@ -1,0 +1,5 @@
+# Found by the fuzzer and shrunk. The expected rows are DuckDB's.
+query ? rowsort
+SELECT count(*) FROM 'tests/slt/fuzz/seed40_18_t0.parquet' AS x0 WHERE x0.f <= (x0.f / x0.f)
+----
+1

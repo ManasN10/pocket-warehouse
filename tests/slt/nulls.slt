@@ -1,0 +1,188 @@
+# Three-valued logic and null handling, one operator at a time.
+# Table n:   id  a     b     p     q     s      x     d     t
+#            1   1     10    true  true  apple  1.5   1.10  1994-01-31
+#            2   2     NULL  true  false NULL   NULL  NULL  1994-02-28
+#            3   NULL  30    true  NULL  ''     -0.0  0.00  NULL
+#            4   NULL  NULL  false NULL  apple  0.0   -2.50 1996-01-31
+#            5   5     50    NULL  NULL  pear   NaN   1.10  1994-01-31
+
+# AND and OR
+query TTT rowsort
+SELECT id, p AND q, p OR q FROM n
+----
+1 true true
+2 false true
+3 NULL true
+4 false NULL
+5 NULL NULL
+
+# NOT of null is null, so the row is in neither answer
+query I rowsort
+SELECT id FROM n WHERE a > 1
+----
+2
+5
+
+query I rowsort
+SELECT id FROM n WHERE NOT (a > 1)
+----
+1
+
+query I rowsort
+SELECT id FROM n WHERE a = NULL OR a <> NULL
+----
+
+query I rowsort
+SELECT id FROM n WHERE a IS NULL
+----
+3
+4
+
+query I rowsort
+SELECT id FROM n WHERE a IS NOT NULL AND b IS NULL
+----
+2
+
+# Arithmetic with null is null
+query TT rowsort
+SELECT id, a + b FROM n
+----
+1 11
+2 NULL
+3 NULL
+4 NULL
+5 55
+
+# IN and NOT IN with a null in the list
+query I rowsort
+SELECT id FROM n WHERE a IN (1, NULL)
+----
+1
+
+query I rowsort
+SELECT id FROM n WHERE a NOT IN (1, NULL)
+----
+
+query I rowsort
+SELECT id FROM n WHERE a NOT IN (1, 7)
+----
+2
+5
+
+# BETWEEN: false on one side beats null on the other
+query TT rowsort
+SELECT id, a BETWEEN 2 AND b FROM n
+----
+1 false
+2 NULL
+3 NULL
+4 NULL
+5 true
+
+query I rowsort
+SELECT id FROM n WHERE s LIKE '%p%'
+----
+1
+4
+5
+
+query I rowsort
+SELECT id FROM n WHERE s NOT LIKE 'app%'
+----
+3
+5
+
+# CASE takes ELSE when the condition is null, and gives null without ELSE
+query TTT rowsort
+SELECT id, CASE WHEN a > 1 THEN 'big' ELSE 'other' END, CASE a WHEN 1 THEN 'one' END FROM n
+----
+1 other one
+2 big NULL
+3 other NULL
+4 other NULL
+5 big NULL
+
+# COUNT(*) counts rows, COUNT(x) counts values, and the rest skip nulls
+query IIIIR
+SELECT count(*), count(a), sum(a), min(a), avg(a) FROM n
+----
+5 3 8 1 2.6666666666666665
+
+# Null is one group of its own
+query TII rowsort
+SELECT a, count(*), sum(b) FROM n GROUP BY a
+----
+1 1 10
+2 1 NULL
+5 1 50
+NULL 2 30
+
+# An empty string is a value, not a null
+query TI rowsort
+SELECT s, count(*) FROM n GROUP BY s
+----
+(empty) 1
+NULL 1
+apple 2
+pear 1
+
+# Null keys never join, not even with each other
+query II rowsort
+SELECT x.id, y.id FROM n AS x JOIN n AS y ON x.a = y.a
+----
+1 1
+2 2
+5 5
+
+query I
+SELECT count(*) FROM n AS x, n AS y WHERE x.a = y.a AND x.b = y.b
+----
+2
+
+# Nulls sort last by default, in both directions
+query T
+SELECT a FROM n ORDER BY a
+----
+1
+2
+5
+NULL
+NULL
+
+query T
+SELECT a FROM n ORDER BY a DESC
+----
+5
+2
+1
+NULL
+NULL
+
+query TI
+SELECT a, id FROM n ORDER BY a DESC NULLS FIRST, id DESC
+----
+NULL 4
+NULL 3
+5 5
+2 2
+1 1
+
+# HAVING keeps only groups where the condition is true
+query T rowsort
+SELECT a FROM n GROUP BY a HAVING sum(b) > 5
+----
+1
+5
+NULL
+
+query T rowsort
+SELECT s FROM n GROUP BY s HAVING min(a) < 2
+----
+apple
+
+# LIMIT and OFFSET count null rows too
+query T
+SELECT a FROM n ORDER BY a LIMIT 2 OFFSET 2
+----
+5
+NULL
