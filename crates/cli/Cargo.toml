@@ -1,0 +1,15 @@
+[package]
+name = "pw-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+arrow.workspace = true
+clap.workspace = true
+pw-engine.workspace = true
+
+[[bin]]
+name = "pw"
+path = "src/main.rs"
