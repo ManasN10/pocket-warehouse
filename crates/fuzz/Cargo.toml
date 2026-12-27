@@ -9,8 +9,13 @@ publish.workspace = true
 arrow.workspace = true
 clap.workspace = true
 csv.workspace = true
-rand.workspace = true
-rand_chacha.workspace = true
-tempfile.workspace = true
+parquet.workspace = true
 pw-engine.workspace = true
 pw-expr.workspace = true
+rand.workspace = true
+rand_chacha.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+
+[dev-dependencies]
+sqllogictest.workspace = true
